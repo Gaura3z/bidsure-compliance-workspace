@@ -295,18 +295,16 @@ export const BidderEvaluationView: React.FC<BidderEvaluationViewProps> = ({
           </div>
         </div>
 
-        {/* AI Recommendation Banner (matching screenshot 5) */}
+        {/* Summarize the selected submission's recorded checks. */}
         <div className="mt-4 p-3.5 rounded-xl border border-amber-200 bg-amber-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-start gap-2.5">
             <Sparkles className="w-4 h-4 text-amber-700 mt-0.5 shrink-0" />
             <div>
               <strong className="text-amber-950 font-bold block">
-                AI Recommendation: {currentSubmission.riskLevel === 'HIGH' ? 'Knockout Disqualification' : 'Manual Review & Clarification Required'}
+                Review summary: {currentSubmission.riskLevel} risk
               </strong>
               <span className="text-amber-900">
-                {currentSubmission.riskLevel === 'HIGH'
-                  ? 'Critical debarment record identified on statutory index. Rejection recommended under Clause 10.1.'
-                  : 'Annual turnover of ₹3.80 Cr is 24% below the ₹5.00 Cr requirement. OEM Authorization warranty text is unclear. Clarification advised.'}
+                {passedCount} passed · {reviewCount} need review · {failedCount} failed. Inspect the recorded evidence before making a decision.
               </span>
             </div>
           </div>
@@ -486,18 +484,18 @@ export const BidderEvaluationView: React.FC<BidderEvaluationViewProps> = ({
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2 text-blue-900 font-bold text-sm">
                   <Sparkles className="w-4 h-4 text-blue-700" />
-                  AI Analysis Summary (Grounded in Verified Extracted Evidence)
+                  Evidence review summary
                 </div>
                 <button
                   onClick={() => onRunVerification(currentSubmission.id)}
                   className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
                 >
                   <RefreshCw className="w-3 h-3" />
-                  Re-synthesize with Gemini
+                  Re-run verification
                 </button>
               </div>
               <p className="text-xs text-slate-700 leading-relaxed">
-                The bidder meets most of the statutory and eligibility requirements (GST, Udyam, PAN, EPFO, ESIC are verified Active). However, the certified annual turnover of <strong>₹3.80 Crore</strong> is below the tender threshold of <strong>₹5.00 Crore</strong> (Clause 5.2). Furthermore, the OEM authorization document stamp contrast is low and requires manual verification for clause 4.2 back-to-back warranty. Overall compliance score is <strong>{currentSubmission.overallScore}%</strong> with <strong>{currentSubmission.riskLevel}</strong> risk.
+                {currentBidder.legalName} has a recorded compliance score of <strong>{currentSubmission.overallScore}%</strong> with <strong>{currentSubmission.riskLevel}</strong> risk. The matrix contains {passedCount} passed, {reviewCount} review and {failedCount} failed checks. Source labels indicate whether evidence is simulated or manually recorded.
               </p>
             </div>
 
@@ -507,40 +505,20 @@ export const BidderEvaluationView: React.FC<BidderEvaluationViewProps> = ({
                 Key Verification Findings
               </h4>
               <div className="space-y-2 text-xs">
-                <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50/40 flex items-start gap-2 text-slate-800">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                  <div>
-                    <strong>Statutory Registrations Verified:</strong> GSTN (Active), Udyam MSME (Small), PAN (Operative), EPFO (Regular ECR up to Aug 2026), and ESIC are valid.
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50/40 flex items-start gap-2 text-slate-800">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                  <div>
-                    <strong>Tax Compliance:</strong> Income tax return acknowledgements verified filed for Assessment Years 2023-24 and 2024-25.
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-lg border border-rose-200 bg-rose-50/50 flex items-start gap-2 text-rose-900">
-                  <XCircle className="w-4 h-4 text-rose-600 mt-0.5 shrink-0" />
-                  <div>
-                    <strong>Annual Turnover Deficiency:</strong> Certified turnover of ₹3.80 Crore is below required ≥ ₹5.00 Crore threshold. (Deficiency of ₹1.20 Cr / 24%).
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-lg border border-amber-200 bg-amber-50/50 flex items-start gap-2 text-amber-900">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
-                  <div>
-                    <strong>OEM Authorization Document Ambiguity:</strong> Document page 2 has handwritten tender ID annotations and obscured warranty clauses. Manual verification required.
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50/40 flex items-start gap-2 text-slate-800">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                  <div>
-                    <strong>Central Debarment Registry:</strong> Zero prohibitive matches found on Central GeM & CPSE consolidated blacklist database.
-                  </div>
-                </div>
+                {bidderResults.length === 0 && <p className="text-slate-500">No verification results recorded yet.</p>}
+                {bidderResults.map((result) => {
+                  const requirement = requirements.find((item) => item.id === result.requirementId);
+                  const tone = result.status === 'PASS' ? 'border-emerald-200 bg-emerald-50/40 text-emerald-900'
+                    : result.status === 'FAIL' ? 'border-rose-200 bg-rose-50/50 text-rose-900'
+                    : 'border-amber-200 bg-amber-50/40 text-amber-900';
+                  return (
+                    <div key={result.id} className={'p-3 rounded-lg border ' + tone}>
+                      <strong>{requirement?.title || 'Requirement'} · {result.status.replaceAll('_', ' ')}</strong>
+                      <p className="mt-1">{result.differenceSummary || result.extractedValue || 'No extracted value recorded.'}</p>
+                      <p className="mt-1 text-[11px]">Required: {result.requiredValue} · {result.sourceAdapter} · {result.sourceType}</p>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 

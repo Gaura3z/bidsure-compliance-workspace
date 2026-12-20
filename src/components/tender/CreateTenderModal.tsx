@@ -28,11 +28,19 @@ const localRequirementFallback = [
 ];
 
 function nextAvailableTenderId(tenders: Tender[]) {
+  const year = new Date().getFullYear();
+  const pattern = new RegExp(`^CPCL/IT/${year}/(\\d+)$`, 'i');
   const highestUsedId = tenders.reduce((highest, tender) => {
-    const match = tender.tenderId.match(/^CPCL\/IT\/2026\/(\d+)$/i);
+    const match = tender.tenderId.match(pattern);
     return match ? Math.max(highest, Number(match[1])) : highest;
   }, 0);
-  return `CPCL/IT/2026/${String(highestUsedId + 1).padStart(3, '0')}`;
+  return `CPCL/IT/${year}/${String(highestUsedId + 1).padStart(3, '0')}`;
+}
+
+function suggestedDeadline() {
+  const date = new Date();
+  date.setDate(date.getDate() + 14);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
 export const CreateTenderModal: React.FC<CreateTenderModalProps> = ({
@@ -46,7 +54,7 @@ export const CreateTenderModal: React.FC<CreateTenderModalProps> = ({
   const [category, setCategory] = useState<'Goods' | 'Works' | 'Services' | 'Consultancy'>('Goods');
   const [estimatedInput, setEstimatedInput] = useState('6.5');
   const [estimatedUnit, setEstimatedUnit] = useState<'RUPEES' | 'LAKHS' | 'CRORES'>('CRORES');
-  const [deadline, setDeadline] = useState('2026-11-20');
+  const [deadline, setDeadline] = useState(suggestedDeadline);
   const [tenderDocumentText, setTenderDocumentText] = useState(
     'Procurement of Enterprise Hyperconverged Infrastructure for CPCL Data Centre. Bidders must have active GSTIN, valid PAN, minimum 3 years CPSE experience, audited turnover >= 5 Crore for last 3 years with CA UDIN, and tender-specific OEM Manufacturer Authorization with 5-year 24x7 onsite warranty.'
   );
@@ -96,6 +104,11 @@ export const CreateTenderModal: React.FC<CreateTenderModalProps> = ({
   };
 
   const handleCreate = async () => {
+    if (!title.trim() || !tenderId.trim() || !deadline || !Number.isFinite(estimatedValue) || estimatedValue <= 0) {
+      setPublishError('Complete the title, tender ID, deadline and a positive estimated value.');
+      setStep(1);
+      return;
+    }
     setIsSubmitting(true);
     setPublishError('');
     try {
@@ -195,6 +208,7 @@ export const CreateTenderModal: React.FC<CreateTenderModalProps> = ({
         {/* Step 1: Tender Details */}
         {step === 1 && (
           <div className="space-y-3 text-xs">
+            {publishError && <div role="alert" className="rounded-lg bg-rose-50 p-3 text-rose-800">{publishError}</div>}
             <div>
               <label className="block text-slate-700 font-semibold mb-1">Tender Title</label>
               <input
