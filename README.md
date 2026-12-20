@@ -6,17 +6,27 @@ BidSure is an SIH 2026 prototype that brings tender requirements, bidder evidenc
 
 ![BidSure product tour](docs/screenshots/00-product-tour.png)
 
-## Explore the screens
+## Product screenshots
 
-| Screen | What to look for |
-| --- | --- |
-| [Dashboard](docs/screenshots/01-dashboard.png) | Tender metrics, priority review queue and recent tenders |
-| [Tenders](docs/screenshots/02-tenders.png) | Tender inventory and evaluation entry points |
-| [Evaluation](docs/screenshots/03-evaluation.png) | Requirement-by-requirement findings, evidence and officer review |
-| [Audit trail](docs/screenshots/04-audit.png) | Recorded activity for the demo workflow |
-| [Source adapters](docs/screenshots/05-adapters.png) | Available statutory source integrations and their demo modes |
+Captured from the running local application using sample data. Select any image to view it at full size.
 
-Screenshots were captured from the running local application with sample data.
+<table>
+<tr>
+<td width="50%" valign="top"><strong>Dashboard</strong><br>Track tender metrics and the priority review queue.<br><a href="docs/screenshots/01-dashboard.png"><img src="docs/screenshots/01-dashboard.png" alt="Dashboard" width="100%"></a></td>
+<td width="50%" valign="top"><strong>Tender inventory</strong><br>Browse tender records and open evaluations.<br><a href="docs/screenshots/02-tenders.png"><img src="docs/screenshots/02-tenders.png" alt="Tender inventory" width="100%"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><strong>Compliance matrix</strong><br>Compare requirements, evidence and findings.<br><a href="docs/screenshots/03-evaluation.png"><img src="docs/screenshots/03-evaluation.png" alt="Compliance matrix" width="100%"></a></td>
+<td width="50%" valign="top"><strong>AI findings</strong><br>Review the explanation behind demo recommendations.<br><a href="docs/screenshots/07-findings.png"><img src="docs/screenshots/07-findings.png" alt="AI findings" width="100%"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><strong>Audit trail</strong><br>Inspect recorded activity across the workflow.<br><a href="docs/screenshots/04-audit.png"><img src="docs/screenshots/04-audit.png" alt="Audit trail" width="100%"></a></td>
+<td width="50%" valign="top"><strong>Source adapters</strong><br>View simulated statutory source integrations.<br><a href="docs/screenshots/05-adapters.png"><img src="docs/screenshots/05-adapters.png" alt="Source adapters" width="100%"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><strong>Create a tender</strong><br>Walk through the tender creation form.<br><a href="docs/screenshots/06-create-tender.png"><img src="docs/screenshots/06-create-tender.png" alt="Create a tender" width="100%"></a></td>
+</tr>
+</table>
 
 ## Workflow
 
