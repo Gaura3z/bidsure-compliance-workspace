@@ -1,36 +1,64 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# BidSure
 
-# BidSure — AI-Powered Bid Compliance Verification
+**AI-assisted bid compliance workspace for procurement teams**
 
-BidSure is an SIH 2026 prototype for tender, bidder-document, compliance-rule, statutory-source, audit, and officer-decision workflows.
+BidSure is an SIH 2026 prototype that brings tender requirements, bidder evidence, compliance findings and officer decisions into one workspace. The interface uses sample procurement data and clearly marks simulated statutory sources.
 
-The current branch is a safe demo baseline. It uses an atomic JSON store and explicitly labels statutory integrations as MOCK until official credentials and contracts are available.
+![BidSure product tour](docs/screenshots/00-product-tour.png)
 
-## Current status
+## Explore the screens
 
-- React/Vite frontend and Express server run as one application.
-- Server-side session cookie authorization is enabled for demo personas.
-- Multipart PDF/image upload, size/MIME checks, and SHA-256 hashing are implemented.
-- Gemini integration has server-only keys, model configuration, timeout, and deterministic fallback.
-- Tesseract and ClamAV adapters are available with safe `NOT_CONFIGURED` states; Google Vision is optional.
-- PostgreSQL schema/migrations are prepared, but the runtime still uses the JSON demo store until Supabase is connected and verified.
-- Managed object storage, production SSO, OCR/malware scanning, and official government adapters remain deployment-phase work.
+| Screen | What to look for |
+| --- | --- |
+| [Dashboard](docs/screenshots/01-dashboard.png) | Tender metrics, priority review queue and recent tenders |
+| [Tenders](docs/screenshots/02-tenders.png) | Tender inventory and evaluation entry points |
+| [Evaluation](docs/screenshots/03-evaluation.png) | Requirement-by-requirement findings, evidence and officer review |
+| [Audit trail](docs/screenshots/04-audit.png) | Recorded activity for the demo workflow |
+| [Source adapters](docs/screenshots/05-adapters.png) | Available statutory source integrations and their demo modes |
 
-See [production readiness](docs/PRODUCTION_READINESS.md) and the [Google AI Studio master prompt](docs/GOOGLE_AI_STUDIO_MASTER_PROMPT.md) before asking an AI coding agent to extend the project.
-For the PostgreSQL setup, see [Supabase setup](docs/SUPABASE_SETUP.md).
-For deployment, see [deployment](docs/DEPLOYMENT.md).
+Screenshots were captured from the running local application with sample data.
 
-## Run Locally
+## Workflow
 
-**Prerequisites:**  Node.js
+1. Open a tender from the dashboard or tender list.
+2. Review bidder documents and the compliance matrix.
+3. Inspect findings and supporting evidence.
+4. Record an officer decision and review the activity trail.
 
+AI output is advisory. The procurement officer makes the final decision.
 
-1. Install dependencies:
-   `npm install`
-2. Copy `.env.example` to `.env` and add a server-only Gemini key. Never commit `.env`.
-3. Run checks:
-   `npm run lint && npm run build`
-4. Run the app:
-   `npm run dev`
+## Technology
+
+- React, TypeScript, Vite and Tailwind CSS
+- Express and Node.js
+- Gemini integration with a deterministic demo fallback
+- JSON demo storage, with PostgreSQL/Drizzle and Supabase integration paths
+- Docker deployment files
+
+## Run locally
+
+Use Node.js 22 or a compatible newer version.
+
+~~~bash
+npm ci
+npm run dev
+~~~
+
+Open http://localhost:3000.
+
+~~~bash
+npm run lint
+npm run build
+~~~
+
+The default local demo uses sample data. See [Supabase setup](docs/SUPABASE_SETUP.md) for the database integration status and [deployment notes](docs/DEPLOYMENT.md) for hosting details.
+
+## Deployment
+
+The application includes an Express server and a Vite frontend. The repository includes a Dockerfile and Render configuration for a web service. A static-only upload of the Vite build will not run the API.
+
+See the [deployment guide](docs/RECRUITER_DEPLOYMENT.md) for the recommended hosting path.
+
+## Prototype scope
+
+The statutory sources shown as MOCK use simulated data. Database migrations and integration code are included, but a live Supabase deployment has not been verified in this environment. External services require their own configuration. The prototype should not be treated as a production procurement system without further validation.
